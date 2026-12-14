@@ -165,8 +165,12 @@ Each of these has `list`, `view`, `create`, `update` and `delete`. In addition:
 
 - `activity list`: every activity type in one list, with a `type` column naming the command to act
   on a row with (`raynet phone-call view 42`).
+- `<entity> required-fields`: the fields an entity requires and when, as an administrator set them
+  (every entity above except `invoice`). The API doesn't enforce them on create or update; the
+  CRM's web and mobile apps do.
 - `user-account` (`userAccount`) `list|view|me`: find the user whose `person.id` goes into `owner`
-  fields; `me` shows who the credentials resolve to.
+  fields; `me` shows who the credentials resolve to. `inboxState` says whether the user's mailbox
+  is linked and how its emails reach the CRM (`NONE`, `MANUAL`, `AUTOMATIC`).
 - `codelist`: list codelists and manage their entries (see [Codelists](#codelists)).
 - `auth login|status|config|token`: profiles and bearer tokens.
 - `api`: any REST API endpoint (see [Raw API access](#raw-api-access)).
@@ -182,6 +186,7 @@ raynet person list --filter 'contactInfo.email[LIKE]=%@example.com' --offset 30
 raynet company list --filter 'rowInfo.createdAt[GE]=2026-01-01 00:00' --filter rating=A
 raynet company list --all --columns id,name,owner.fullName,rowInfo.createdAt
 raynet activity list --sort -scheduledFrom
+raynet person list --include relationships --columns id,lastName,relationships
 ```
 
 `list` fetches 30 records; `--limit N` fetches up to 1000, `--offset N` pages and `--all` fetches
@@ -192,6 +197,9 @@ searches like the CRM search box. `<entity> list --help` names useful filter att
 
 `--columns` takes dotted paths into nested fields (`owner.fullName`, `company.name`); a flat API key
 containing a dot (`rowInfo.createdAt`) wins over nesting.
+
+On `company list` and `person list`, `--include relationships` adds a `relationships` array to every
+row: all its links between companies and persons, primary first, invalid ones too.
 
 ### View, create, update, delete
 

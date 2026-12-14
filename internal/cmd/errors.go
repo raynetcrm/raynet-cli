@@ -6,7 +6,6 @@ SPDX-License-Identifier: MIT
 package cmd
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -43,7 +42,7 @@ func (a *app) renderError(err error) {
 		if isAPI {
 			out = errorOutput{Error: apiErr.Text(), APIError: apiErr}
 		}
-		data, mErr := json.MarshalIndent(out, "", "  ")
+		data, mErr := marshalJSON(out, "  ")
 		if mErr == nil {
 			fmt.Fprintln(a.stderr, string(data))
 			return

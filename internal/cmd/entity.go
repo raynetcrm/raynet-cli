@@ -74,6 +74,9 @@ func newEntityCmd(a *app, s *entitySpec) *cobra.Command {
 	for i := range s.nested {
 		c.AddCommand(newNestedCmd(a, s, &s.nested[i]))
 	}
+	if s.requiredFields {
+		c.AddCommand(newRequiredFieldsCmd(a, s))
+	}
 	if s.commands != nil {
 		c.AddCommand(s.commands(a)...)
 	}
@@ -110,6 +113,7 @@ type listOptions struct {
 	all      bool
 	fulltext string
 	filters  []string
+	includes []string
 	sort     string
 	columns  []string
 	web      bool
@@ -122,6 +126,11 @@ func newListCmd(a *app, s *entitySpec) *cobra.Command {
 	long := fmt.Sprintf("List %s records, %d at a time (--limit up to %d); page with --offset or fetch every page with --all.", s.use, defaultListLimit, client.MaxPageSize)
 	if s.listFilters != "" {
 		long += "\n\nUseful filters: " + s.listFilters
+	}
+	if len(s.listIncludes) > 0 {
+		long += "\n\n--include relationships adds a relationships array to every row, primary first: the " +
+			"row's every link to a company or person, invalid ones too, each as a reference (id and name) even " +
+			"where you can't see the record. Pick it with --columns or read it with --json."
 	}
 	long += "\n\nSee \"raynet help filtering\" for --filter operators and date formats."
 	c := &cobra.Command{
@@ -148,6 +157,9 @@ func newListCmd(a *app, s *entitySpec) *cobra.Command {
 	f.StringVar(&o.fulltext, "fulltext", "", "fulltext search, as the CRM search box does")
 	f.StringArrayVar(&o.filters, "filter", nil, `attribute[OP]=value, repeatable, e.g. --filter "rowInfo.createdAt[GT]=2026-01-01 00:00" (OP defaults to EQ)`)
 	f.StringVar(&o.sort, "sort", "", "column to sort by; prefix with - for descending, e.g. -name")
+	if len(s.listIncludes) > 0 {
+		f.StringSliceVar(&o.includes, "include", nil, "extra data on every row, comma-separated: "+strings.Join(s.listIncludes, ", "))
+	}
 	f.StringSliceVar(&o.columns, "columns", nil, "table columns, comma-separated; dotted paths reach nested fields, e.g. owner.fullName")
 	c.MarkFlagsMutuallyExclusive("all", "offset")
 	c.MarkFlagsMutuallyExclusive("all", "limit")
@@ -166,6 +178,9 @@ func (o *listOptions) query() (url.Values, error) {
 	q := url.Values{}
 	if o.fulltext != "" {
 		q.Set("fulltext", o.fulltext)
+	}
+	if len(o.includes) > 0 {
+		q.Set("include", strings.Join(o.includes, ","))
 	}
 	if o.sort != "" {
 		column, desc := strings.CutPrefix(o.sort, "-")

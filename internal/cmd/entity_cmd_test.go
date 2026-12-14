@@ -237,6 +237,26 @@ func TestEntityList_ColumnsRendersExtIds(t *testing.T) {
 	}
 }
 
+func TestOutput_KeepsHTMLCharactersInJSON(t *testing.T) {
+	h := newHarness(t)
+	h.api.reply("GET", "/person/", 200, `{"success":true,"totalCount":1,"data":[
+		{"id":3,"relationships":[{"company":{"id":3,"name":"Podíval & Opravil <a.s.>"}}]}]}`)
+	h.api.reply("GET", "/person/3/", 200, `{"success":true,"data":{"id":3,"note":"R&D <team>"}}`)
+
+	list := h.run("person", "list", "--columns", "id,relationships")
+	view := h.run("person", "view", "3")
+
+	if list.err != nil || view.err != nil {
+		t.Fatalf("err = %v, %v", list.err, view.err)
+	}
+	if want := `[{"company":{"id":3,"name":"Podíval & Opravil <a.s.>"}}]`; !strings.Contains(list.stdout, want) {
+		t.Errorf("list stdout = %q, want %s", list.stdout, want)
+	}
+	if want := `"note": "R&D <team>"`; !strings.Contains(view.stdout, want) {
+		t.Errorf("view stdout = %q, want %s", view.stdout, want)
+	}
+}
+
 func TestEntityList_JSONPrintsRecords(t *testing.T) {
 	h := newHarness(t)
 	h.api.reply("GET", "/company/", 200, `{"success":true,"totalCount":1,"data":[{"id":1,"name":"Acme"}]}`)

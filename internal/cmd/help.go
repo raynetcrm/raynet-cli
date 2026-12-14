@@ -170,7 +170,8 @@ func rootLong() string {
 
 Entities: raynet <entity> list|view|create|update|delete <id>, plus actions such as lock or tag:
   ` + wrapList(entities, 90, "  ") + `
-  activity lists every activity type together; user-account also has "user-account me".
+  activity lists every activity type together; user-account also has "user-account me";
+  most entities have required-fields, the fields an administrator made required.
   Record arguments take a numeric id, or ext:<extId> on entities with external ids.
 
 Nested collections: raynet <entity> <collection> list|add|update|delete <id> ...:

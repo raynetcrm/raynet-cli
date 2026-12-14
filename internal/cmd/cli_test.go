@@ -107,7 +107,7 @@ func TestSecurityCommandIsGone(t *testing.T) {
 func TestUserAccountList_CallsUserAccountWithDefaultColumns(t *testing.T) {
 	h := newHarness(t)
 	h.api.reply("GET", "/userAccount/", 200, `{"success":"true","totalCount":1,"data":[
-		{"id":3,"username":"alice@example.com","userRole":"ADMIN","person":{"id":17,"fullName":"Alice Smith"}}]}`)
+		{"id":3,"username":"alice@example.com","userRole":"ADMIN","inboxState":"AUTOMATIC","person":{"id":17,"fullName":"Alice Smith"}}]}`)
 
 	res := h.run("user-account", "list")
 
@@ -117,8 +117,8 @@ func TestUserAccountList_CallsUserAccountWithDefaultColumns(t *testing.T) {
 	if req := h.api.lastRequest(); req.method != "GET" || req.path != "/userAccount/" {
 		t.Errorf("request = %s %s, want GET /userAccount/", req.method, req.path)
 	}
-	want := "id\tusername\tperson.fullName\tperson.id\tuserRole\n" +
-		"3\talice@example.com\tAlice Smith\t17\tADMIN\n"
+	want := "id\tusername\tperson.fullName\tperson.id\tuserRole\tinboxState\n" +
+		"3\talice@example.com\tAlice Smith\t17\tADMIN\tAUTOMATIC\n"
 	if res.stdout != want {
 		t.Errorf("stdout =\n%q\nwant\n%q", res.stdout, want)
 	}

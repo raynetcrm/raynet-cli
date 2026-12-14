@@ -5,7 +5,7 @@
 # Dockerfile's builder stage all install from this file. Exact versions so
 # Renovate's mise manager can bump them.
 [tools]
-go = "1.27.3"
+go = "1.27.4"
 golangci-lint = "2.15.0"
 gotestsum = "1.13.0"
-goreleaser = "2.18.3"
+goreleaser = "2.20.3"

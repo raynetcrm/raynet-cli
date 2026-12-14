@@ -18,13 +18,27 @@ import (
 	"charm.land/lipgloss/v2/table"
 )
 
+// marshalJSON encodes v as JSON, indented by indent ("" for compact), without
+// json.Marshal's HTML escaping: the output is for people and jq, not a web
+// page, so "Podíval & Opravil" stays as written instead of "\u0026".
+func marshalJSON(v any, indent string) ([]byte, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", indent)
+	if err := enc.Encode(v); err != nil {
+		return nil, err
+	}
+	return bytes.TrimSuffix(buf.Bytes(), []byte("\n")), nil
+}
+
 // printJSON pretty-prints v. When --jq is given it always pipes through that
 // expression; otherwise, in an interactive terminal with `jq` on PATH, it
 // defaults to `jq .` purely for syntax highlighting. Non-terminal output (or
 // no jq installed) falls back to plain indented JSON so piped/scripted use is
 // unaffected.
 func (a *app) printJSON(v any) error {
-	data, err := json.MarshalIndent(v, "", "  ")
+	data, err := marshalJSON(v, "  ")
 	if err != nil {
 		return fmt.Errorf("encoding output: %w", err)
 	}
@@ -108,7 +122,7 @@ func columnValue(rec map[string]any, path string) string {
 	case string:
 		return v
 	case map[string]any, []any:
-		data, err := json.Marshal(v)
+		data, err := marshalJSON(v, "")
 		if err != nil {
 			return fmt.Sprint(v)
 		}

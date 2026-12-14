@@ -6,7 +6,7 @@
 # both architectures without needing pre-built binaries as input.
 # Go itself is installed by mise from .mise.toml, the same pin local dev and
 # CI use, so there's no separate golang base-image version to keep in sync.
-FROM debian:13-slim@sha256:62bd423aeee912639ca8ee681c2b762cb3e25137e0a92b20be455898a9f034ad AS builder
+FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS builder
 COPY --from=ghcr.io/jdx/mise:2026.10.18@sha256:fc31de7b93d195613deb600d42c65a164b0205716ade38132aadeabac3838248 /usr/local/bin/mise /usr/local/bin/mise
 RUN set -eux; \
     apt-get update; \
@@ -28,7 +28,7 @@ RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
     go build -ldflags "-X github.com/raynetcrm/raynet-cli/internal/version.Version=$VERSION" \
     -o /out/raynet ./cmd/raynet
 
-FROM alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 # ca-certificates for HTTPS to the RAYNET CRM API; jq so --jq/the default
 # terminal syntax-highlighting path works out of the box in the container too.
 RUN apk add --no-cache ca-certificates jq

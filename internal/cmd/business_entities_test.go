@@ -144,6 +144,9 @@ func TestBusinessEntity_OffersExactlyTheActionsAndNestedCollectionsItsAPISupport
 				t.Fatalf("err = %v", res.err)
 			}
 			want := slices.Concat([]string{"list", "view", "create", "update", "delete"}, e.actions, e.nested)
+			if e.use != "invoice" { // GET /requiredField/ has no invoiceLight
+				want = append(want, "required-fields")
+			}
 			got := subcommands(res.stdout)
 			slices.Sort(want)
 			slices.Sort(got)

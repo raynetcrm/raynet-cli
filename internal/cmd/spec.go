@@ -67,6 +67,13 @@ type entitySpec struct {
 	// listFilters is a one-line hint of useful --filter attributes for
 	// `list --help`.
 	listFilters string
+	// listIncludes are the values `list --include` accepts, sent as the
+	// comma-separated include query parameter; each adds a field to every
+	// row, such as "relationships". Empty means no --include flag.
+	listIncludes []string
+	// requiredFields: the entity has `required-fields`, which reads
+	// GET /requiredField/<path>/ (the REST API's entity name is the path).
+	requiredFields bool
 	// typeColumn: list rows mix entities (the activity list), so table output
 	// gains a "type" column, the command of the row whose webName equals the
 	// record's _entityName.

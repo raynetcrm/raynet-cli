@@ -38,6 +38,10 @@ _Avoid_: event (that is one specific activity)
 A tenant-configurable list of values an entity field points to by id, such as companyCategory.
 _Avoid_: enum, enumeration (fixed values defined by the CRM itself), lookup
 
+**Required field**:
+A field an entity requires, either always (system-required) or as an administrator set it, possibly only in some business case phases or activity statuses; the CRM's web and mobile apps enforce it, the API does not.
+_Avoid_: mandatory field, povinné pole (in prose)
+
 **Tag**:
 A free-text label on a record, from one catalog shared by all entities.
 _Avoid_: label, štítek
